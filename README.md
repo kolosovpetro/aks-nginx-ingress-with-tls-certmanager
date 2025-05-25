@@ -1,57 +1,57 @@
-# Terraform template
+# AKS with NGINX Ingress and Let's Encrypt Cert Manager
 
-Terraform template for modules and submodules.
-Includes pre-commit hooks that lint the terraform code and generate module's
-documentation as part of README file.
-Contains examples of terraform CI/CD pipelines for GitHub Actions and Azure Pipelines.
+This project sets up an Azure Kubernetes Service (AKS) cluster using Terraform, integrated with NGINX Ingress and Let's
+Encrypt certificate management. The infrastructure and Kubernetes resources are designed for automated
+deployment of web applications using HTTPS and DNS automation via Cloudflare.
 
-## Azure naming conventions
+- https://nginx-ingress-test.razumovsky.me
 
-- [Define your naming convention](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming)
-- [Azure naming module](https://registry.terraform.io/modules/Azure/naming/azurerm/latest)
+## Overview
 
-## Terraform Init
+The repository includes:
 
-- Create and configure Azure Storage Account for Terraform state
-- Create `azure.sas.conf` file with the following content:
-    ```bash
-    storage_account_name = "storage_account_name"
-    container_name       = "container_name"
-    key                  = "terraform.tfstate"
-    sas_token            = "sas_token"
-    ```
-- `terraform init -backend-config="azure.sas.conf" -reconfigure -upgrade`
+- Terraform modules for AKS and networking
+- HELM scripts for deploying
+    - NGINX Ingress Controller
+    - Let’s Encrypt Issuer (via cert-manager)
+- PowerShell scripts for automating DNS record creation in Cloudflare.
+- Kubernetes manifests for:
+    - Sample deployments and services
+    - Ingress resources for routing
+    - TLS certificates managed by cert-manager
 
-## Module referencing
+## Deployment order
 
-- Bitbucket SSH: `git::git@bitbucket.org:kolosovpetro/terraform.git//modules/storage`
-- Github SSH: `git::git@github.com:kolosovpetro/terraform.git//modules/storage`
-- Github HTTP: `github.com/kolosovpetro/AzureLinuxVMTerraform.git//modules/ubuntu-vm-key-auth-no-pip?ref=master`
+- terraform plan
+- terraform apply
+- .\Configure-Nginx-Ingress-HELM.ps1
+- .\Configure-Cloudflare-Records.ps1
+- .\Configure-CertManager-HELM.ps1
+- .\Configure-Deployment.ps1
 
-## Pre-commit configuration
+## Prerequisites
 
-- Install python3 via Windows Store
-- `pip install --upgrade pip`
-- `pip install pre-commit`
-- Update PATH variable
-- `pre-commit install`
+- Azure CLI
+- Terraform
+- PowerShell Core
+- Helm
+- kubectl
 
-### Install terraform docs
+## Deployment Flow
 
-- `choco install terraform-docs`
+1. Deploy infrastructure via Terraform.
+2. Install NGINX Ingress Controller using Helm.
+3. Set up Cloudflare credentials and run PowerShell script to create DNS A records.
+4. Install cert-manager and configure a ClusterIssuer for Let’s Encrypt.
+5. Deploy applications, Kubernetes services, and ingress routes with `cert-manager.io` annotations.
+6. Verify TLS certificates are issued and HTTPS is enabled.
 
-### Install tflint
+## Notes
 
-- `choco install tflint`
+- RBAC permissions may require up to 15 minutes to propagate in Azure.
+- Ensure Cloudflare API tokens have permissions to create DNS records.
+- You can monitor certificate issuance via `kubectl describe certificate`.
 
-### Documentation
+## DNS
 
-- https://github.com/antonbabenko/pre-commit-terraform
-- https://github.com/kolosovpetro/AzureTerraformBackend
-- https://github.com/terraform-docs/terraform-docs
-- https://terraform-docs.io/user-guide/installation/
-- https://pre-commit.com/
-
-## Deploy storage account for terraform state
-
-- See [CreateAzureStorageAccount.ps1](./CreateAzureStorageAccount.ps1)
+- https://nginx-ingress-test.razumovsky.me
