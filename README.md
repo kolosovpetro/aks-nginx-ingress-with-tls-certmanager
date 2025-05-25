@@ -1,7 +1,7 @@
 # AKS with NGINX Ingress and Let's Encrypt Cert Manager
 
 This project sets up an Azure Kubernetes Service (AKS) cluster using Terraform, integrated with NGINX Ingress and Let's
-Encrypt certificate management. The infrastructure and Kubernetes resources are designed for secure, automated
+Encrypt certificate management. The infrastructure and Kubernetes resources are designed for automated
 deployment of web applications using HTTPS and DNS automation via Cloudflare.
 
 - https://nginx-ingress-test.razumovsky.me
@@ -10,8 +10,8 @@ deployment of web applications using HTTPS and DNS automation via Cloudflare.
 
 The repository includes:
 
-- Terraform modules for AKS, networking, and supporting Azure resources.
-- Helm charts for deploying:
+- Terraform modules for AKS and networking
+- HELM scripts for deploying
     - NGINX Ingress Controller
     - Let’s Encrypt Issuer (via cert-manager)
 - PowerShell scripts for automating DNS record creation in Cloudflare.
